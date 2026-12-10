@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Marks System</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#172033;background:#f3f6fb}
+*{box-sizing:border-box}
+body{margin:0;padding:20px}
+main{max-width:900px;margin:0 auto}
+header{text-align:center;margin:12px 0 24px}
+h1{margin:0 0 8px;color:#183b70;font-size:clamp(25px,5vw,36px)}
+.subtitle{color:#64748b;margin:0}
+.panel{background:#fff;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 5px 20px #1720330d}
+label{font-weight:700;display:block;margin-bottom:8px}
+input{width:100%;min-width:0;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}
+.roll{max-width:320px}
+h2{font-size:20px;margin:0 0 16px;color:#183b70}
+.subject{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(90px,1fr) minmax(90px,1fr) minmax(70px,.7fr);gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #e8edf4}
+.subject:last-child{border-bottom:0}
+.subject-name{font-weight:700}
+.subject small{display:block;color:#64748b;font-weight:400;margin-top:4px}
+.total{font-weight:700;text-align:center}
+.grid-head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(90px,1fr) minmax(90px,1fr) minmax(70px,.7fr);gap:10px;color:#64748b;font-size:12px;font-weight:700;padding-bottom:8px}
+.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{background:#f3f7ff;border-radius:12px;padding:15px}
+.stat span{display:block;color:#52627a;font-size:13px;margin-bottom:7px}
+.stat strong{font-size:24px;color:#183b70}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+button{border:0;border-radius:10px;padding:14px 20px;font-size:16px;font-weight:700;cursor:pointer;min-height:48px}
+.primary{background:#1d5fba;color:white;flex:1}
+.secondary{background:#e8eef7;color:#183b70}
+button:focus,input:focus{outline:3px solid #93c5fd;outline-offset:2px}
+.note{color:#64748b;font-size:13px;line-height:1.5}
+#error{color:#b42318;font-weight:700;margin-top:12px}
+@media(max-width:600px){
+ body{padding:12px}.panel{padding:15px}
+ .subject,.grid-head{grid-template-columns:minmax(0,1.15fr) minmax(75px,1fr) minmax(75px,1fr)}
+ .subject .total,.grid-head .total-head{display:none}
+ .subject-name{font-size:14px}
+ input{padding:11px 8px;font-size:16px}
+ .summary{grid-template-columns:1fr 1fr}
+ .stat strong{font-size:21px}
+ button{width:100%}
+}
+@media print{
+ body{background:#fff;padding:0}.panel{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+ .actions,.note{display:none}header{margin-top:0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Student Marks System</h1>
+<p class="subtitle">Enter marks to calculate the student's result</p>
+</header>
+
+<section class="panel">
+<label for="roll">Roll Number</label>
+<input class="roll" id="roll" type="text" placeholder="Enter roll number" autocomplete="off">
+</section>
+
+<section class="panel">
+<h2>Subject Marks</h2>
+<div class="grid-head"><div>Subject</div><div>Internal</div><div>Terminal</div><div class="total-head">Total</div></div>
+<div id="subjects"></div>
+<p class="note">Enter marks within each subject's maximum. Leave a field blank if that exam does not apply.</p>
+<div id="error" role="alert" aria-live="polite"></div>
+</section>
+
+<section class="panel">
+<h2>Result Summary</h2>
+<div class="summary">
+<div class="stat"><span>Internal Total / 150</span><strong id="internalTotal">0</strong></div>
+<div class="stat"><span>Terminal Total / 650</span><strong id="terminalTotal">0</strong></div>
+<div class="stat"><span>Overall Total / 800</span><strong id="overallTotal">0</strong></div>
+<div class="stat"><span>Percentage</span><strong id="percentage">0.00%</strong></div>
+</div>
+<div class="actions">
+<button class="primary" id="printBtn" type="button">Print Result</button>
+<button class="secondary" id="resetBtn" type="button">Clear Marks</button>
+</div>
+</section>
+<p class="note">This page calculates marks in your browser. It does not save student records to a database. Do not enter private student information on a public shared device.</p>
+</main>
+<script>
+const subjects = [
+  {name:"English", internal:20, terminal:80},
+  {name:"Hindi", internal:20, terminal:80},
+  {name:"Maths", internal:20, terminal:80},
+  {name:"Science", internal:20, terminal:80},
+  {name:"SST", internal:20, terminal:80},
+  {name:"Computer", internal:50, terminal:50},
+  {name:"GK", internal:0, terminal:50},
+  {name:"Moral", internal:0, terminal:50},
+  {name:"English Writing", internal:0, terminal:25},
+  {name:"Hindi Writing", internal:0, terminal:25},
+  {name:"English Dictation", internal:0, terminal:25},
+  {name:"Hindi Dictation", internal:0, terminal:25}
+];
+const host = document.getElementById("subjects");
+subjects.forEach((s,i)=>{
+  const row=document.createElement("div");
+  row.className="subject";
+  row.innerHTML=`
+    <div class="subject-name">${s.name}<small>Maximum total: ${s.internal+s.terminal}</small></div>
+    <div>${s.internal ? `<input aria-label="${s.name} internal marks" data-i="${i}" data-kind="internal" type="number" min="0" max="${s.internal}" step="1" placeholder="0–${s.internal}">` : `<span class="note">—</span>`}</div>
+    <div>${s.terminal ? `<input aria-label="${s.name} terminal marks" data-i="${i}" data-kind="terminal" type="number" min="0" max="${s.terminal}" step="1" placeholder="0–${s.terminal}">` : `<span class="note">—</span>`}</div>
+    <div class="total" id="rowTotal${i}">0</div>`;
+  host.appendChild(row);
+});
+function calculate(){
+  let internal=0, terminal=0, invalid=false;
+  subjects.forEach((s,i)=>{
+    const a=document.querySelector(`[data-i="${i}"][data-kind="internal"]`);
+    const b=document.querySelector(`[data-i="${i}"][data-kind="terminal"]`);
+    const iv=a && a.value!=="" ? Number(a.value) : 0;
+    const tv=b && b.value!=="" ? Number(b.value) : 0;
+    if((a && a.value!=="" && (!Number.isInteger(iv)||iv<0||iv>s.internal)) ||
+       (b && b.value!=="" && (!Number.isInteger(tv)||tv<0||tv>s.terminal))) invalid=true;
+    internal+=iv; terminal+=tv;
+    document.getElementById(`rowTotal${i}`).textContent=iv+tv;
+  });
+  document.getElementById("error").textContent=invalid ? "Please enter whole-number marks within the maximum shown for each subject." : "";
+  document.getElementById("internalTotal").textContent=internal;
+  document.getElementById("terminalTotal").textContent=terminal;
+  document.getElementById("overallTotal").textContent=internal+terminal;
+  document.getElementById("percentage").textContent=invalid ? "—" : ((internal+terminal)/800*100).toFixed(2)+"%";
+  return !invalid;
+}
+host.addEventListener("input",calculate);
+document.getElementById("printBtn").addEventListener("click",()=>{
+  if(!document.getElementById("roll").value.trim()){alert("Please enter the roll number first.");return;}
+  if(calculate()) window.print();
+});
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  document.querySelectorAll("#subjects input").forEach(input=>input.value="");
+  document.getElementById("roll").value="";
+  calculate();
+});
+calculate();
+</script>
+</body>
+</html>
