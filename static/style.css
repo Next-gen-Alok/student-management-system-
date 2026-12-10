@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+body{margin:0;padding:30px 16px;font-family:Arial,sans-serif;color:#1e293b;background:#f2f5fa}
+.container{width:min(100%,1050px);margin:0 auto}
+.hero{padding:30px;margin-bottom:22px;color:white;border-radius:17px;background:linear-gradient(135deg,#163b70,#2870ad)}
+.eyebrow{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:1.6px;opacity:.8}
+.hero h1{margin:0 0 8px;font-size:clamp(28px,5vw,40px)}
+.hero p:last-child{margin-bottom:0;line-height:1.5}
+.panel{padding:25px;margin-bottom:22px;background:white;border:1px solid #e1e8f0;border-radius:15px;box-shadow:0 7px 22px #0f172a0d}
+h2,h3{color:#173e72}h2{margin-top:0}
+label{display:block;margin:16px 0 8px;font-weight:700}
+input{width:100%;min-width:82px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+#roll_no{max-width:300px}input:focus{outline:3px solid #bfdbfe;border-color:#2563a6}
+.table-wrap{overflow-x:auto;margin-top:20px}table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:12px 10px;border-bottom:1px solid #e7edf4}
+thead th{background:#f1f5f9;color:#334155;white-space:nowrap}
+tbody td:first-child{min-width:165px;font-weight:600}
+tbody input{max-width:135px}.subject-total{font-weight:700;color:#155e9a}.na{color:#94a3b8;padding-left:12px}
+tfoot th{background:#eaf2fb;color:#173e72}
+.hint{color:#64748b;font-size:13px}
+button{padding:12px 19px;margin-top:18px;border:0;border-radius:8px;color:white;background:#1761a8;font-size:15px;font-weight:700;cursor:pointer}
+button:hover{background:#124b83}.error{padding:12px;color:#991b1b;background:#fee2e2;border-radius:8px}
+.report-heading{display:flex;justify-content:space-between;gap:15px}.print-button{margin-top:0;background:#475569}
+.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.summary-card{padding:17px;border:1px solid #dbe5f0;border-radius:11px;background:#f8fafc}
+.summary-card span,.summary-card strong{display:block}.summary-card span{margin-bottom:8px;color:#64748b;font-size:13px}
+.summary-card strong{color:#173e72;font-size:22px}.summary-card.highlight{background:#eaf3ff;border-color:#bfdbfe}
+footer{padding:10px;color:#64748b;text-align:center;font-size:13px}
+@media(max-width:650px){body{padding:14px 9px}.hero,.panel{padding:19px 14px}.summary-grid{grid-template-columns:1fr}}
+@media print{body{padding:0;background:white}.hero,.panel{box-shadow:none}form,footer,.print-button{display:none!important}.panel{border:0}}

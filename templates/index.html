@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Marks Report</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="container">
+<header class="hero">
+<p class="eyebrow">STUDENT ACADEMIC RECORD</p>
+<h1>Marks Report</h1>
+<p>Enter marks by roll number. Subject totals calculate automatically.</p>
+</header>
+
+<section class="panel">
+<h2>Enter Marks</h2>
+<form method="POST" id="marks-form">
+<label for="roll_no">Roll Number</label>
+<input id="roll_no" name="roll_no" type="text" placeholder="Enter roll number"
+value="{{ request.form.get('roll_no', '') }}" required>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Subject</th><th>Internal</th><th>Terminal</th><th>Total</th></tr></thead>
+<tbody>
+{% for subject in subjects %}
+<tr>
+<td>{{ subject.name }}</td>
+<td>
+{% if subject.internal_max > 0 %}
+<input class="internal-input" type="number" name="internal_{{ loop.index0 }}"
+min="0" max="{{ subject.internal_max }}" step="1"
+value="{{ request.form.get('internal_' ~ loop.index0, '') }}"
+placeholder="/ {{ subject.internal_max }}" required>
+{% else %}<span class="na">—</span>{% endif %}
+</td>
+<td>
+<input class="terminal-input" type="number" name="terminal_{{ loop.index0 }}"
+min="0" max="{{ subject.terminal_max }}" step="1"
+value="{{ request.form.get('terminal_' ~ loop.index0, '') }}"
+placeholder="/ {{ subject.terminal_max }}" required>
+</td>
+<td class="subject-total">—</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p class="hint">A dash means that the subject has no Internal marks.</p>
+<button type="submit">Generate Report</button>
+</form>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+</section>
+
+{% if report %}
+<section class="panel report" id="report">
+<div class="report-heading">
+<div><p class="eyebrow">RESULT SUMMARY</p><h2>Report Card</h2>
+<p>Roll Number: <strong>{{ report.roll_no }}</strong></p></div>
+<button class="print-button" type="button" onclick="window.print()">Print</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Subject</th><th>Internal</th><th>Terminal</th><th>Total</th></tr></thead>
+<tbody>
+{% for row in report.rows %}
+<tr>
+<td>{{ row.name }}</td>
+<td>{% if row.internal_max %}{{ row.internal }} / {{ row.internal_max }}{% else %}—{% endif %}</td>
+<td>{{ row.terminal }} / {{ row.terminal_max }}</td>
+<td><strong>{{ row.total }} / {{ row.subject_max }}</strong></td>
+</tr>
+{% endfor %}
+</tbody>
+<tfoot><tr>
+<th>Section Totals</th>
+<th>{{ report.internal_total }} / {{ report.internal_max_total }}</th>
+<th>{{ report.terminal_total }} / {{ report.terminal_max_total }}</th>
+<th>{{ report.overall_total }} / {{ report.overall_max }}</th>
+</tr></tfoot>
+</table>
+</div>
+<h3>Final Result</h3>
+<div class="summary-grid">
+<div class="summary-card"><span>Internal Total</span><strong>{{ report.internal_total }} / {{ report.internal_max_total }}</strong></div>
+<div class="summary-card"><span>Terminal Total</span><strong>{{ report.terminal_total }} / {{ report.terminal_max_total }}</strong></div>
+<div class="summary-card"><span>Overall Marks</span><strong>{{ report.overall_total }} / {{ report.overall_max }}</strong></div>
+<div class="summary-card highlight"><span>Percentage</span><strong>{{ "%.2f"|format(report.percentage) }}%</strong></div>
+</div>
+</section>
+{% endif %}
+<footer>Maximum Internal: 150 · Maximum Terminal: 650 · Overall: 800</footer>
+</main>
+
+<script>
+document.querySelectorAll("tbody tr").forEach((row) => {
+    const internalInput = row.querySelector(".internal-input");
+    const terminalInput = row.querySelector(".terminal-input");
+    const totalCell = row.querySelector(".subject-total");
+    function updateTotal() {
+        const internal = internalInput ? Number(internalInput.value || 0) : 0;
+        const terminal = Number(terminalInput.value || 0);
+        const entered = (internalInput && internalInput.value !== "") || terminalInput.value !== "";
+        totalCell.textContent = entered ? internal + terminal : "—";
+    }
+    if (internalInput) internalInput.addEventListener("input", updateTotal);
+    terminalInput.addEventListener("input", updateTotal);
+    updateTotal();
+});
+</script>
+</body>
+</html>
